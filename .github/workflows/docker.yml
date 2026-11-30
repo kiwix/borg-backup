@@ -8,24 +8,17 @@ on:
 jobs:
   build-and-push:
     name: Deploy Docker Image
+    if: github.repository == 'kiwix/borg-backup'
     permissions:
       contents: read
       packages: write
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v6
-      - name: Build and push
-        uses: openzim/docker-publish-action@v10
-        with:
-          restrict-to: kiwix/borg-backup
-          image-name: kiwix/borg-backup
-          on-master: latest
-          registries: ghcr.io
-          credentials:
-            GHCRIO_USERNAME=${{ secrets.GHCR_USERNAME }}
-            GHCRIO_TOKEN=${{ secrets.GHCR_TOKEN }}
-          platforms: |
-            linux/amd64
-            linux/arm64
-          repo_description: auto
-          repo_overview: auto
+    uses: openzim/overview/.github/workflows/docker-publish.yaml@v1
+    with:
+      image-name: kiwix/borg-backup
+      platforms: |
+        linux/amd64
+        linux/arm64
+      on-main: latest
+    secrets:
+      ghcr_username: ${{ secrets.GHCR_USERNAME }}
+      ghcr_token: ${{ secrets.GHCR_TOKEN }}
